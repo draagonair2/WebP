@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11월 25일 저녁 신청 받기</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Malgun Gothic', sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 24px;
+      background: #4285f4;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #999;
+    }
+
+    #result {
+      display: none;
+      text-align: center;
+      padding: 30px 0;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <form id="foodForm">
+
+      <h2>🍽️ 11월 25일 저녁 신청 받기</h2>
+
+      <label for="name">이름</label>
+      <input type="text" id="name"
+             placeholder="이름을 입력하세요" required>
+
+      <label for="food">먹고 싶은 음식</label>
+      <input type="text" id="food"
+             placeholder="먹고 싶은 음식을 입력하세요" required>
+
+      <label for="message">하고 싶은 말</label>
+      <textarea id="message"
+                placeholder="자유롭게 작성하세요"></textarea>
+
+      <button type="submit" id="submitBtn">확인</button>
+
+    </form>
+
+    <div id="result">
+      <h2>답장 감사합니다.</h2>
+      <p>신청이 완료되었습니다.</p>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('foodForm')
+      .addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById('name').value.trim();
+        const food = document.getElementById('food').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        const button = document.getElementById('submitBtn');
+
+        if (!name || !food) {
+          alert('이름과 음식을 입력해 주세요.');
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = '저장 중...';
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            document.getElementById('foodForm').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+          })
+          .withFailureHandler(function(error) {
+            alert('저장 실패: ' + error.message);
+            button.disabled = false;
+            button.textContent = '확인';
+          })
+          .saveData(name, food, message);
+      });
+  </script>
+
+</body>
+</html>
